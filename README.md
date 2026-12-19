@@ -82,10 +82,10 @@ When no argument is given, `gsync` uses the current working directory by default
 
 A path that does not exist, is unreadable, or is not a directory makes the run fail immediately. A path that contains no git repository produces a warning, and the run fails with an error only when no repository is found across all the given paths. Paths given more than once (identically, or resolving to the same directory through symlinks) are silently treated as if given once. When *distinct* paths share repositories (e.g. one path nested inside another), a repository is still synchronized only once: if a path contributes nothing new, a single warning about the path itself is printed (`warning: ignoring repository entry '<path>' because it is already inside '<other path>'.`); if it also contributes new repositories, a warning is printed for each duplicated repository.
 
-At the end of the run, `gsync` prints a summary of every repository it examined:
+At the end of the run, `gsync` prints a summary of every repository it examined, along with the total elapsed time:
 
 ```
-summary: 10 repositories - 3 updated, 6 unchanged, 1 skipped, 0 failed
+summary: 10 repositories - 3 updated, 6 unchanged, 1 skipped, 0 failed in 4.56s
 ```
 
 `gsync` exits with status `0` when every repository was updated or already up to date, with status `1` when any repository failed to synchronize, and with status `2` when at least one repository was skipped (e.g. because it was dirty or did not have exactly 1 remote configured) but none failed. An invalid invocation (an unknown option, or a directory path that does not exist, is unreadable, or is not a directory) also exits with status `1`, before any repository is synchronized. When a pull fails, the error reported by git is shown and the repository is left on its original branch (or detached commit).
