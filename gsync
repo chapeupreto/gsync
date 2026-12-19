@@ -2,6 +2,8 @@
 
 shopt -s globstar dotglob nullglob
 
+script_start_microseconds="${EPOCHREALTIME//[!0-9]/}"
+
 function help {
 	local command_name
 
@@ -21,7 +23,7 @@ function version {
 	local version
 
 	command_name="$(basename "$0")"
-	version="1.7.0"
+	version="1.8.0"
 
 	echo "${command_name} - ${version}"
 	exit 0
@@ -194,6 +196,29 @@ function wait_for_repository {
 
 	completed_syncs=$((completed_syncs + 1))
 	show_progress
+}
+
+# Formats a duration given in microseconds as seconds (or minutes and seconds)
+# with two decimal places, e.g. "1.23s" or "2m 03.45s".
+function format_elapsed_time {
+	local centiseconds
+	local elapsed_microseconds
+	local fraction
+	local minutes
+	local seconds
+
+	elapsed_microseconds="${1}"
+	centiseconds=$((elapsed_microseconds / 10000))
+	seconds=$((centiseconds / 100))
+	fraction=$((centiseconds % 100))
+	minutes=$((seconds / 60))
+	seconds=$((seconds % 60))
+
+	if (( minutes > 0 )); then
+		printf '%dm %02d.%02ds' "${minutes}" "${seconds}" "${fraction}"
+	else
+		printf '%d.%02ds' "${seconds}" "${fraction}"
+	fi
 }
 
 function show_progress {
@@ -441,8 +466,11 @@ if (( total_syncs == 1 )); then
 	noun="repository"
 fi
 
+elapsed_microseconds=$(( ${EPOCHREALTIME//[!0-9]/} - script_start_microseconds ))
+elapsed_time=$(format_elapsed_time "${elapsed_microseconds}")
+
 printf '\n'
-echo -e "${summary_color}summary: ${total_syncs} ${noun} - ${updated_syncs} updated, ${unchanged_syncs} unchanged, ${skipped_syncs} skipped, ${failed_syncs} failed${NOCOLOR}"
+echo -e "${summary_color}summary: ${total_syncs} ${noun} - ${updated_syncs} updated, ${unchanged_syncs} unchanged, ${skipped_syncs} skipped, ${failed_syncs} failed in ${elapsed_time}${NOCOLOR}"
 
 if (( failed_syncs > 0 )); then
 	exit 1

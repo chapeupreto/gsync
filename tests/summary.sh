@@ -48,8 +48,13 @@ if [[ "${status}" -ne 0 ]]; then
 	exit 1
 fi
 
-if [[ "${output}" != *"summary: 2 repositories - 1 updated, 1 unchanged, 0 skipped, 0 failed"* ]]; then
-	echo "the summary line does not report the expected counts: ${output}" >&2
+if [[ "${output}" != *"summary: 2 repositories - 1 updated, 1 unchanged, 0 skipped, 0 failed in "* ]]; then
+	echo "the summary line does not report the expected counts and elapsed time: ${output}" >&2
+	exit 1
+fi
+
+if [[ ! "${output}" =~ failed\ in\ ([0-9]+m\ )?[0-9]+\.[0-9]{2}s ]]; then
+	echo "the summary line does not report a valid elapsed time: ${output}" >&2
 	exit 1
 fi
 
